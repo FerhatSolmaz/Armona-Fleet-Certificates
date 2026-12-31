@@ -607,33 +607,82 @@
       XLSX.writeFile(wb, "FiloCert_Sablon.xlsx");
     }
 
-    function handleExcelFile(event) {
-      const file = event.target.files[0];
-      if (!file || typeof XLSX === "undefined") return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        rows.forEach((row, i) => {
-          const vessel = String(row.Gemi || "").trim();
-          const cert = String(row.Sertifika || "").trim();
-          if (!vessel || !cert) return;
-          const expiry = String(row.BitisTarihi || "").slice(0, 10);
-          const note = String(row.Not || "").trim();
-          const existing = records.find(r => r.vessel === vessel && r.cert === cert);
-          if (existing) {
-            existing.expiry = expiry;
-            existing.note = note;
-          } else {
-            records.push({ id: "imp-" + Date.now() + "-" + i, vessel, cert, expiry, note });
-          }
-        });
-        saveStorage();
-        renderAll();
-        alert("İçe aktarma tamamlandı.");
-      };
-      reader.readAsArrayBuffer(file);
+   function normalizeVesselName(name) {
+  return String(name || "")
+    .replace(/\.(xlsx|xls|csv)$/i, "")
+    .replace(/[_-]+(certs?|certificates?|sertifikalar?|nozzle)$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleUpperCase("tr-TR");
+}
+
+function matchVesselFromFilename(filename) {
+  const cleanName = normalizeVesselName(filename);
+  if (!cleanName) return "";
+
+  const exact = VESSELS.find(v => normalizeVesselName(v) === cleanName);
+  if (exact) return exact;
+
+  const partial = VESSELS.find(v => {
+    const nv = normalizeVesselName(v);
+    return cleanName.includes(nv) || nv.includes(cleanName);
+  });
+  return partial || "";
+}
+
+function handleExcelFile(event) {
+  const file = event.target.files[0];
+  if (!file || typeof XLSX === "undefined") return;
+
+  const fileVessel = matchVesselFromFilename(file.name);
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    let importedCount = 0;
+
+    rows.forEach((row, i) => {
+      const rawVessel = row.Gemi ?? row.Vessel ?? row.Ship ?? "";
+      const matchedRowVessel =
+        VESSELS.find(v => normalizeVesselName(v) === normalizeVesselName(rawVessel)) ||
+        String(rawVessel || "").trim();
+
+      const vessel = matchedRowVessel || fileVessel;
+      const cert = String(row.Sertifika ?? row.Certificate ?? row.Cert ?? "").trim();
+      if (!vessel || !cert) return;
+
+      const rawDate = row.BitisTarihi ?? row.Expiry ?? row.ExpiryDate ?? row.DueDate ?? "";
+      const expiry = String(rawDate).slice(0, 10);
+      const note = String(row.Not ?? row.Note ?? row.Remarks ?? "").trim();
+
+      const existing = records.find(
+        r => normalizeVesselName(r.vessel) === normalizeVesselName(vessel) && r.cert === cert
+      );
+
+      if (existing) {
+        existing.vessel = vessel;
+        existing.expiry = expiry;
+        existing.note = note;
+      } else {
+        records.push({ id: "imp-" + Date.now() + "-" + i, vessel, cert, expiry, note });
+      }
+      importedCount++;
+    });
+
+    saveStorage();
+    renderAll();
+
+    if (fileVessel) {
+      alert(`${file.name} dosyası "${fileVessel}" ile eşleşti. ${importedCount} kayıt işlendi.`);
+    } else {
+      alert(`${importedCount} kayıt işlendi (dosya adından filo gemisi eşleşmedi, satır içi sütunlar kullanıldı).`);
     }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {

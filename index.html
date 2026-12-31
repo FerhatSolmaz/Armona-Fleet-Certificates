@@ -185,12 +185,22 @@
     .badge.expired { background: var(--expired-bg); color: var(--expired); }
     .badge.missing { background: var(--missing-bg); color: var(--missing); }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; max-height: 70vh; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; color: var(--navy-900); font-weight: 700; position: sticky; top: 0; }
+    th { background: #f8fafc; color: var(--navy-900); font-weight: 700; position: sticky; top: 0; z-index: 2; }
 
-    .matrix-table th.vessel-col, .matrix-table td.matrix-cell { text-align: center; min-width: 96px; }
+    .matrix-table th:first-child,
+    .matrix-table td:first-child {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 1;
+      min-width: 260px;
+      border-right: 1px solid var(--border);
+    }
+    .matrix-table th:first-child { z-index: 3; background: #f8fafc; }
+    .matrix-table th.vessel-col, .matrix-table td.matrix-cell { text-align: center; min-width: 118px; }
     .matrix-cell { cursor: pointer; font-weight: 600; font-size: 11.5px; border-right: 1px solid #f1f5f9; }
     .matrix-cell.valid { background: var(--valid-bg); color: var(--valid); }
     .matrix-cell.warn90 { background: var(--warn90-bg); color: var(--warn90); }
@@ -252,7 +262,7 @@
         <div class="brand-logo">FC</div>
         <div>
           <h1>FiloCert - Gemi Sertifika Takip</h1>
-          <p>9 gemilik filo için sertifika uyarı ve eksiklik matrisi</p>
+          <p>9 gemilik filo için Nozzle esaslı sertifika uyarı ve eksiklik matrisi</p>
         </div>
       </div>
       <div class="header-actions">
@@ -300,7 +310,13 @@
       <div class="card">
         <div class="card-header">
           <h2>Gemi x Sertifika Eksiklik Matrisi</h2>
-          <span style="font-size:12px;color:var(--muted)">Hücreye tıklayarak düzenleyebilirsiniz</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <input id="matrixSearch" type="search" placeholder="Matriste sertifika ara..." oninput="renderMatrix()" />
+            <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px">
+              <input type="checkbox" id="matrixOnlyIssues" onchange="renderMatrix()" />
+              Sadece kritik/eksik
+            </label>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="matrix-table" id="matrixTable"></table>
@@ -311,10 +327,10 @@
     <section id="tab-list" class="section">
       <div class="card">
         <div class="filters">
-          <select id="filterVessel" onchange="renderAll()">
+          <select id="filterVessel" onchange="renderList()">
             <option value="">Tüm Gemiler</option>
           </select>
-          <select id="filterStatus" onchange="renderAll()">
+          <select id="filterStatus" onchange="renderList()">
             <option value="">Tüm Durumlar</option>
             <option value="expired">Süresi Dolmuş</option>
             <option value="warn30">30 Gün İçinde</option>
@@ -322,7 +338,7 @@
             <option value="valid">Geçerli</option>
             <option value="missing">Eksik</option>
           </select>
-          <input id="filterSearch" type="search" placeholder="Sertifika ara..." oninput="renderAll()" />
+          <input id="filterSearch" type="search" placeholder="Sertifika ara..." oninput="renderList()" />
         </div>
         <div class="table-wrap">
           <table>
@@ -345,11 +361,13 @@
     <section id="tab-import" class="section">
       <div class="card">
         <div class="card-header">
-          <h2>Excel / CSV İçe Aktar</h2>
+          <h2>Nozzle Excel / CSV İçe Aktar</h2>
           <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">Şablon İndir</button>
         </div>
         <div class="dropzone">
-          <p style="margin-bottom:10px;font-weight:600">Gemi, Sertifika, BitisTarihi, Not sütunlarına sahip .xlsx veya .csv seçin</p>
+          <p style="margin-bottom:10px;font-weight:600">
+            Gemi adına sahip .xlsx/.csv seçin (örn. <code>ATLANTI ALICANTE.xlsx</code>) — Nozzle <code>Certificate</code> ve <code>Deadline</code> sütunları esas alınır
+          </p>
           <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" />
         </div>
       </div>
@@ -393,27 +411,63 @@
   <script>
     const STORAGE_KEY = "filocert_records_v1";
     const VESSELS = [
-  "ATLANTI ALICANTE",
-  "ATLANTIS ALEXANDRIA",
-  "ATLANTIS ALMERIA",
-  "ATLANTIS AMSTERDAM",
-  "ATLANTIS ANTIBES",
-  "ATLANTIS ARACELI",
-  "ATLANTIS ARKI",
-  "ATLANTIS ARTEMIDA",
-  "ATLANTIS AUGUSTA"
+      "ATLANTI ALICANTE",
+      "ATLANTIS ALEXANDRIA",
+      "ATLANTIS ALMERIA",
+      "ATLANTIS AMSTERDAM",
+      "ATLANTIS ANTIBES",
+      "ATLANTIS ARACELI",
+      "ATLANTIS ARKI",
+      "ATLANTIS ARTEMIDA",
+      "ATLANTIS AUGUSTA"
     ];
-    const CERTS = [
+    const BASE_CERTS = [
       "Registry Certificate", "SMC", "DOC", "ISSC",
       "IOPP", "CLC", "P&I Blue Card", "Class Certificate"
     ];
 
     let records = loadRecords();
 
+    function canonicalCertName(rawCert) {
+      return String(rawCert || "").replace(/\s+/g, " ").trim();
+    }
+
+    function certKey(rawCert) {
+      return canonicalCertName(rawCert).toLocaleUpperCase("en-US");
+    }
+
+    function getAllCerts() {
+      const map = new Map();
+      BASE_CERTS.forEach(c => {
+        const k = certKey(c);
+        if (!map.has(k)) map.set(k, canonicalCertName(c));
+      });
+      records.forEach(r => {
+        const name = canonicalCertName(r.cert);
+        const k = certKey(name);
+        if (k && !map.has(k)) map.set(k, name);
+      });
+      return Array.from(map.values());
+    }
+
+    function refreshCertSelect(selectedValue = "") {
+      const cSel = document.getElementById("certName");
+      const certs = getAllCerts();
+      cSel.innerHTML = "";
+      certs.forEach(c => cSel.add(new Option(c, c)));
+      if (selectedValue && !certs.some(c => certKey(c) === certKey(selectedValue))) {
+        cSel.add(new Option(selectedValue, selectedValue));
+      }
+      if (selectedValue) cSel.value = selectedValue;
+    }
+
     function loadRecords() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
       } catch (_) {}
       return buildSeedData();
     }
@@ -424,7 +478,7 @@
       const out = [];
       let i = 1;
       VESSELS.forEach((vessel, vi) => {
-        CERTS.forEach((cert, ci) => {
+        BASE_CERTS.forEach((cert, ci) => {
           const off = offsets[(vi + ci) % offsets.length];
           let expiry = "";
           if (off !== null) {
@@ -439,7 +493,11 @@
     }
 
     function saveStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (err) {
+        console.warn("localStorage kotası aşıldı:", err);
+      }
     }
 
     function getStatus(expiry) {
@@ -447,6 +505,7 @@
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       const target = new Date(expiry + "T00:00:00");
+      if (Number.isNaN(target.getTime())) return { key: "missing", label: "Eksik", days: null };
       const days = Math.round((target - now) / 86400000);
       if (days < 0) return { key: "expired", label: "Süresi Dolmuş", days };
       if (days <= 30) return { key: "warn30", label: "30 Gün", days };
@@ -483,9 +542,9 @@
       document.getElementById("urgentBody").innerHTML = rows.length
         ? rows.map(r => `
             <tr>
-              <td>${r.vessel}</td>
-              <td>${r.cert}</td>
-              <td>${r.expiry || "-"}</td>
+              <td>${escapeHtml(r.vessel)}</td>
+              <td>${escapeHtml(r.cert)}</td>
+              <td>${escapeHtml(r.expiry || "-")}</td>
               <td>${r.st.days ?? "-"}</td>
               <td><span class="badge ${r.st.key}">${r.st.label}</span></td>
             </tr>
@@ -494,17 +553,42 @@
     }
 
     function renderMatrix() {
-      const head = `<thead><tr><th>Sertifika</th>${VESSELS.map(v => `<th class="vessel-col">${v}</th>`).join("")}</tr></thead>`;
-      const body = `<tbody>${CERTS.map(cert => {
+      const q = (document.getElementById("matrixSearch")?.value || "").trim().toLowerCase();
+      const onlyIssues = Boolean(document.getElementById("matrixOnlyIssues")?.checked);
+
+      const index = new Map();
+      records.forEach(r => {
+        index.set(`${normalizeVesselName(r.vessel)}||${certKey(r.cert)}`, r);
+      });
+
+      let certs = getAllCerts();
+      if (q) certs = certs.filter(c => c.toLowerCase().includes(q));
+      if (onlyIssues) {
+        certs = certs.filter(cert =>
+          VESSELS.some(vessel => {
+            const rec = index.get(`${normalizeVesselName(vessel)}||${certKey(cert)}`);
+            const st = getStatus(rec ? rec.expiry : "");
+            return st.key === "expired" || st.key === "warn30" || st.key === "missing";
+          })
+        );
+      }
+
+      const head = `<thead><tr><th>Sertifika</th>${VESSELS.map(v => `<th class="vessel-col">${escapeHtml(v)}</th>`).join("")}</tr></thead>`;
+      const body = `<tbody>${certs.map(cert => {
         const cells = VESSELS.map(vessel => {
-          const rec = records.find(r => r.vessel === vessel && r.cert === cert);
+          const rec = index.get(`${normalizeVesselName(vessel)}||${certKey(cert)}`);
           const st = getStatus(rec ? rec.expiry : "");
           const text = rec && rec.expiry ? rec.expiry : st.label;
-          return `<td class="matrix-cell ${st.key}" onclick="openModal('${rec ? rec.id : ""}', '${vessel}', '${cert}')">${text}</td>`;
+          const safeId = rec ? rec.id : "";
+          return `<td class="matrix-cell ${st.key}" data-id="${escapeAttr(safeId)}" data-vessel="${escapeAttr(vessel)}" data-cert="${escapeAttr(cert)}" onclick="handleMatrixClick(this)">${escapeHtml(text)}</td>`;
         }).join("");
-        return `<tr><td><strong>${cert}</strong></td>${cells}</tr>`;
+        return `<tr><td><strong>${escapeHtml(cert)}</strong></td>${cells}</tr>`;
       }).join("")}</tbody>`;
       document.getElementById("matrixTable").innerHTML = head + body;
+    }
+
+    function handleMatrixClick(td) {
+      openModal(td.dataset.id || "", td.dataset.vessel, td.dataset.cert);
     }
 
     function renderList() {
@@ -514,36 +598,36 @@
 
       const filtered = records.filter(r => {
         const st = getStatus(r.expiry);
-        if (v && r.vessel !== v) return false;
+        if (v && normalizeVesselName(r.vessel) !== normalizeVesselName(v)) return false;
         if (s && st.key !== s) return false;
         if (q && !r.cert.toLowerCase().includes(q) && !r.vessel.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      document.getElementById("listBody").innerHTML = filtered.map(r => {
+      document.getElementById("listBody").innerHTML = filtered.slice(0, 1000).map(r => {
         const st = getStatus(r.expiry);
         return `
           <tr>
-            <td>${r.vessel}</td>
-            <td>${r.cert}</td>
-            <td>${r.expiry || "-"}</td>
+            <td>${escapeHtml(r.vessel)}</td>
+            <td>${escapeHtml(r.cert)}</td>
+            <td>${escapeHtml(r.expiry || "-")}</td>
             <td><span class="badge ${st.key}">${st.label}</span></td>
-            <td>${r.note || ""}</td>
+            <td>${escapeHtml(r.note || "")}</td>
             <td>
-              <button class="btn btn-outline btn-sm" onclick="openModal('${r.id}')">Düzenle</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteCert('${r.id}')">Sil</button>
+              <button class="btn btn-outline btn-sm" data-id="${escapeAttr(r.id)}" onclick="openModal(this.dataset.id)">Düzenle</button>
+              <button class="btn btn-danger btn-sm" data-id="${escapeAttr(r.id)}" onclick="deleteCert(this.dataset.id)">Sil</button>
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    function openModal(id = "", vessel = VESSELS[0], cert = CERTS[0]) {
+    function openModal(id = "", vessel = VESSELS[0], cert = BASE_CERTS[0]) {
       const rec = records.find(r => r.id === id);
       document.getElementById("certId").value = rec ? rec.id : "";
       document.getElementById("certVessel").value = rec ? rec.vessel : vessel;
-      document.getElementById("certName").value = rec ? rec.cert : cert;
-      document.getElementById("certExpiry").value = rec ? rec.expiry : "";
+      refreshCertSelect(rec ? rec.cert : cert);
+      document.getElementById("certExpiry").value = rec ? (rec.expiry || "") : "";
       document.getElementById("certNote").value = rec ? (rec.note || "") : "";
       document.getElementById("modalTitle").textContent = rec ? "Sertifika Düzenle" : "Yeni Sertifika";
       document.getElementById("certModal").classList.add("open");
@@ -559,7 +643,7 @@
       const payload = {
         id: id || "c-" + Date.now(),
         vessel: document.getElementById("certVessel").value,
-        cert: document.getElementById("certName").value,
+        cert: canonicalCertName(document.getElementById("certName").value),
         expiry: document.getElementById("certExpiry").value,
         note: document.getElementById("certNote").value.trim()
       };
@@ -586,103 +670,146 @@
     function exportExcel() {
       if (typeof XLSX === "undefined") return alert("SheetJS yüklenemedi.");
       const ws = XLSX.utils.json_to_sheet(records.map(r => ({
-        Gemi: r.vessel,
-        Sertifika: r.cert,
-        BitisTarihi: r.expiry,
-        Durum: getStatus(r.expiry).label,
-        Not: r.note || ""
+        Vessel: r.vessel,
+        Certificate: r.cert,
+        Deadline: r.expiry,
+        Status: getStatus(r.expiry).label,
+        Comment: r.note || ""
       })));
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sertifikalar");
+      XLSX.utils.book_append_sheet(wb, ws, "Certificates");
       XLSX.writeFile(wb, "FiloCert_Sertifikalar.xlsx");
     }
 
     function downloadTemplate() {
       if (typeof XLSX === "undefined") return alert("SheetJS yüklenemedi.");
       const ws = XLSX.utils.json_to_sheet([
-        { Gemi: "Gemi 1", Sertifika: "SMC", BitisTarihi: "2027-06-15", Not: "Örnek kayıt" }
+        { No: "01.00", Vessel: "ATLANTI ALICANTE", Certificate: "Certificate of Registry", Deadline: "05/10/2027", Comment: "Örnek" }
       ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sablon");
-      XLSX.writeFile(wb, "FiloCert_Sablon.xlsx");
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, "FiloCert_Nozzle_Sablon.xlsx");
     }
 
-   function normalizeVesselName(name) {
-  return String(name || "")
-    .replace(/\.(xlsx|xls|csv)$/i, "")
-    .replace(/[_-]+(certs?|certificates?|sertifikalar?|nozzle)$/i, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleUpperCase("tr-TR");
-}
+    function normalizeVesselName(name) {
+      return String(name || "")
+        .replace(/\.(xlsx|xls|csv)$/i, "")
+        .replace(/\b(certificates?|certs?|sertifikalar?|nozzle)\b/gi, " ")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleUpperCase("tr-TR");
+    }
 
-function matchVesselFromFilename(filename) {
-  const cleanName = normalizeVesselName(filename);
-  if (!cleanName) return "";
+    function matchVesselFromFilename(filename) {
+      const cleanName = normalizeVesselName(filename);
+      if (!cleanName) return "";
+      const exact = VESSELS.find(v => normalizeVesselName(v) === cleanName);
+      if (exact) return exact;
+      return VESSELS.find(v => {
+        const nv = normalizeVesselName(v);
+        return cleanName.includes(nv) || nv.includes(cleanName);
+      }) || "";
+    }
 
-  const exact = VESSELS.find(v => normalizeVesselName(v) === cleanName);
-  if (exact) return exact;
-
-  const partial = VESSELS.find(v => {
-    const nv = normalizeVesselName(v);
-    return cleanName.includes(nv) || nv.includes(cleanName);
-  });
-  return partial || "";
-}
-
-function handleExcelFile(event) {
-  const file = event.target.files[0];
-  if (!file || typeof XLSX === "undefined") return;
-
-  const fileVessel = matchVesselFromFilename(file.name);
-  const reader = new FileReader();
-
-  reader.onload = e => {
-    const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-    let importedCount = 0;
-
-    rows.forEach((row, i) => {
-      const rawVessel = row.Gemi ?? row.Vessel ?? row.Ship ?? "";
-      const matchedRowVessel =
-        VESSELS.find(v => normalizeVesselName(v) === normalizeVesselName(rawVessel)) ||
-        String(rawVessel || "").trim();
-
-      const vessel = matchedRowVessel || fileVessel;
-      const cert = String(row.Sertifika ?? row.Certificate ?? row.Cert ?? "").trim();
-      if (!vessel || !cert) return;
-
-      const rawDate = row.BitisTarihi ?? row.Expiry ?? row.ExpiryDate ?? row.DueDate ?? "";
-      const expiry = String(rawDate).slice(0, 10);
-      const note = String(row.Not ?? row.Note ?? row.Remarks ?? "").trim();
-
-      const existing = records.find(
-        r => normalizeVesselName(r.vessel) === normalizeVesselName(vessel) && r.cert === cert
-      );
-
-      if (existing) {
-        existing.vessel = vessel;
-        existing.expiry = expiry;
-        existing.note = note;
-      } else {
-        records.push({ id: "imp-" + Date.now() + "-" + i, vessel, cert, expiry, note });
+    function parseNozzleDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && typeof XLSX !== "undefined") {
+        const dt = XLSX.SSF.parse_date_code(val);
+        if (dt && dt.y && dt.m && dt.d) {
+          return `${dt.y}-${String(dt.m).padStart(2, "0")}-${String(dt.d).padStart(2, "0")}`;
+        }
       }
-      importedCount++;
-    });
-
-    saveStorage();
-    renderAll();
-
-    if (fileVessel) {
-      alert(`${file.name} dosyası "${fileVessel}" ile eşleşti. ${importedCount} kayıt işlendi.`);
-    } else {
-      alert(`${importedCount} kayıt işlendi (dosya adından filo gemisi eşleşmedi, satır içi sütunlar kullanıldı).`);
+      const s = String(val).trim();
+      const m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (m) {
+        const [, d, mo, y] = m;
+        return `${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`;
+      }
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      return "";
     }
-  };
 
-  reader.readAsArrayBuffer(file);
-}
+    function handleExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+
+      const fileVessel = matchVesselFromFilename(file.name);
+      const reader = new FileReader();
+
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+          const rowVesselRaw = rows[0]?.Vessel ?? rows[0]?.Gemi ?? rows[0]?.Ship ?? "";
+          const rowVesselMatched =
+            VESSELS.find(v => normalizeVesselName(v) === normalizeVesselName(rowVesselRaw)) ||
+            String(rowVesselRaw || "").trim();
+          const targetVessel = fileVessel || rowVesselMatched;
+
+          if (!targetVessel) {
+            alert("Dosya adından veya satırlardan gemi adı eşleştirilemedi.");
+            return;
+          }
+
+          // Yüklenen geminin eski kayıtlarını temizle: Nozzle Excel'i esas alınır
+          records = records.filter(
+            r => normalizeVesselName(r.vessel) !== normalizeVesselName(targetVessel)
+          );
+
+          let importedCount = 0;
+          rows.forEach((row, i) => {
+            const cert = canonicalCertName(row.Certificate ?? row.Sertifika ?? row.Cert ?? "");
+            if (!cert) return;
+
+            const expiry = parseNozzleDate(
+              row.Deadline ?? row.BitisTarihi ?? row["Expiry Date"] ?? row.Expiry ?? ""
+            );
+            const no = String(row.No ?? "").trim();
+            const certType = String(row["Certificate Type"] ?? "").trim();
+            const comment = String(row.Comment ?? row.Not ?? "").trim();
+            const note = [no ? `#${no}` : "", certType ? `Tip:${certType}` : "", comment]
+              .filter(Boolean)
+              .join(" | ");
+
+            records.push({
+              id: `imp-${normalizeVesselName(targetVessel).replace(/\s+/g, "-")}-${Date.now()}-${i}`,
+              vessel: targetVessel,
+              cert,
+              expiry,
+              note
+            });
+            importedCount++;
+          });
+
+          saveStorage();
+          refreshCertSelect();
+          renderAll();
+          alert(`"${file.name}" esas alındı: "${targetVessel}" için ${importedCount} kayıt aktarıldı.`);
+        } catch (err) {
+          console.error("Excel içe aktarma hatası:", err);
+          alert("Excel okunamadı: " + (err && err.message ? err.message : err));
+        } finally {
+          event.target.value = "";
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -700,8 +827,7 @@ function handleExcelFile(event) {
         vSel.add(new Option(v, v));
         vFilter.add(new Option(v, v));
       });
-      const cSel = document.getElementById("certName");
-      CERTS.forEach(c => cSel.add(new Option(c, c)));
+      refreshCertSelect();
       renderAll();
 
       if ("serviceWorker" in navigator) {

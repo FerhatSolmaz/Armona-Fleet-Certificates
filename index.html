@@ -20,7 +20,6 @@
       --navy-950: #081526;
       --navy-900: #0f294a;
       --navy-800: #163a66;
-      --navy-700: #1f4f8a;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -49,7 +48,6 @@
       padding-bottom: 40px;
     }
 
-    /* Üst Bar */
     header {
       background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
       color: #fff;
@@ -73,7 +71,7 @@
       width: 38px; height: 38px; border-radius: 8px;
       background: rgba(255,255,255,0.14);
       display: grid; place-items: center;
-      font-weight: 800; letter-spacing: 0.5px; font-size: 16px;
+      font-weight: 800; font-size: 16px;
       border: 1px solid rgba(255,255,255,0.22);
     }
     .brand h1 { font-size: 18px; font-weight: 700; }
@@ -90,9 +88,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.15s ease;
     }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-light { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.24); }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
@@ -100,7 +96,6 @@
     .btn-success { background: #16a34a; color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    /* Navigasyon */
     nav {
       background: #fff;
       border-bottom: 1px solid var(--border);
@@ -127,17 +122,9 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .tab-btn.active {
-      color: var(--navy-900);
-      border-bottom-color: var(--navy-900);
-    }
+    .tab-btn.active { color: var(--navy-900); border-bottom-color: var(--navy-900); }
 
-    /* Ana Alan */
-    main {
-      max-width: 1440px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
+    main { max-width: 1440px; margin: 20px auto; padding: 0 16px; }
     .section { display: none; }
     .section.active { display: block; }
 
@@ -199,50 +186,19 @@
     .badge.missing { background: var(--missing-bg); color: var(--missing); }
 
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      background: #f8fafc;
-      color: var(--navy-900);
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--navy-900); font-weight: 700; position: sticky; top: 0; }
 
-    /* Eksiklik Matrisi */
-    .matrix-table th.vessel-col, .matrix-table td.matrix-cell {
-      text-align: center;
-      min-width: 96px;
-    }
-    .matrix-table th.vessel-col button {
-      background: none; border: none; color: var(--navy-900);
-      font-weight: 700; cursor: pointer; text-decoration: underline;
-      font-size: 12.5px;
-    }
+    .matrix-table th.vessel-col, .matrix-table td.matrix-cell { text-align: center; min-width: 96px; }
     .matrix-cell { cursor: pointer; font-weight: 600; font-size: 11.5px; border-right: 1px solid #f1f5f9; }
-    .matrix-cell:hover { filter: brightness(0.95); }
     .matrix-cell.valid { background: var(--valid-bg); color: var(--valid); }
     .matrix-cell.warn90 { background: var(--warn90-bg); color: var(--warn90); }
     .matrix-cell.warn30 { background: var(--warn30-bg); color: var(--warn30); }
     .matrix-cell.expired { background: var(--expired-bg); color: var(--expired); }
     .matrix-cell.missing { background: var(--missing-bg); color: var(--missing); }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     input, select, textarea {
       border: 1px solid #cbd5e1;
       border-radius: 7px;
@@ -250,12 +206,7 @@
       font-size: 13px;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid #93c5fd;
-      border-color: #2563eb;
-    }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -270,31 +221,21 @@
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       max-height: 92vh;
       overflow-y: auto;
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
     }
     .modal-header {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .modal-header h3 { font-size: 16px; color: var(--navy-900); }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .modal-footer {
-      display: flex; justify-content: flex-end; gap: 8px;
-      margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
-    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
-    /* Dropzone */
     .dropzone {
       border: 2px dashed #94a3b8;
       border-radius: 10px;
@@ -305,6 +246,412 @@
   </style>
 </head>
 <body>
-  <!-- Orijinal <header>, <nav>, <main>, modal ve <script> bloklarınızı buraya yapıştırın -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">FC</div>
+        <div>
+          <h1>FiloCert - Gemi Sertifika Takip</h1>
+          <p>9 gemilik filo için sertifika uyarı ve eksiklik matrisi</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openModal()">+ Sertifika Ekle</button>
+        <button class="btn btn-success" onclick="exportExcel()">Excel İndir</button>
+        <button class="btn btn-light" onclick="resetDemoData()">Varsayılan Filo</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="dashboard">Özet</button>
+      <button class="tab-btn" data-tab="matrix">Eksiklik Matrisi</button>
+      <button class="tab-btn" data-tab="list">Sertifika Listesi</button>
+      <button class="tab-btn" data-tab="import">Excel / CSV Yükle</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="tab-dashboard" class="section active">
+      <div class="grid-kpi" id="kpiGrid"></div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Acil Takip Gerektiren Sertifikalar (Süresi Dolmuş / 30 Gün)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gemi</th>
+                <th>Sertifika</th>
+                <th>Bitiş Tarihi</th>
+                <th>Kalan Gün</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="urgentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-matrix" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Gemi x Sertifika Eksiklik Matrisi</h2>
+          <span style="font-size:12px;color:var(--muted)">Hücreye tıklayarak düzenleyebilirsiniz</span>
+        </div>
+        <div class="table-wrap">
+          <table class="matrix-table" id="matrixTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-list" class="section">
+      <div class="card">
+        <div class="filters">
+          <select id="filterVessel" onchange="renderAll()">
+            <option value="">Tüm Gemiler</option>
+          </select>
+          <select id="filterStatus" onchange="renderAll()">
+            <option value="">Tüm Durumlar</option>
+            <option value="expired">Süresi Dolmuş</option>
+            <option value="warn30">30 Gün İçinde</option>
+            <option value="warn90">90 Gün İçinde</option>
+            <option value="valid">Geçerli</option>
+            <option value="missing">Eksik</option>
+          </select>
+          <input id="filterSearch" type="search" placeholder="Sertifika ara..." oninput="renderAll()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gemi</th>
+                <th>Sertifika</th>
+                <th>Bitiş Tarihi</th>
+                <th>Durum</th>
+                <th>Not</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="listBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-import" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Excel / CSV İçe Aktar</h2>
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">Şablon İndir</button>
+        </div>
+        <div class="dropzone">
+          <p style="margin-bottom:10px;font-weight:600">Gemi, Sertifika, BitisTarihi, Not sütunlarına sahip .xlsx veya .csv seçin</p>
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="certModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Sertifika Kaydı</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Kapat</button>
+      </div>
+      <form id="certForm" onsubmit="saveCert(event)">
+        <input type="hidden" id="certId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Gemi</label>
+            <select id="certVessel" required></select>
+          </div>
+          <div class="form-group">
+            <label>Sertifika</label>
+            <select id="certName" required></select>
+          </div>
+          <div class="form-group">
+            <label>Bitiş Tarihi</label>
+            <input type="date" id="certExpiry" />
+          </div>
+          <div class="form-group">
+            <label>Not</label>
+            <input type="text" id="certNote" placeholder="Opsiyonel not" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">İptal</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "filocert_records_v1";
+    const VESSELS = [
+      "Gemi 1", "Gemi 2", "Gemi 3", "Gemi 4", "Gemi 5",
+      "Gemi 6", "Gemi 7", "Gemi 8", "Gemi 9"
+    ];
+    const CERTS = [
+      "Registry Certificate", "SMC", "DOC", "ISSC",
+      "IOPP", "CLC", "P&I Blue Card", "Class Certificate"
+    ];
+
+    let records = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return buildSeedData();
+    }
+
+    function buildSeedData() {
+      const today = new Date();
+      const offsets = [-12, 18, 65, 240, null, 120, 25, 310, -4];
+      const out = [];
+      let i = 1;
+      VESSELS.forEach((vessel, vi) => {
+        CERTS.forEach((cert, ci) => {
+          const off = offsets[(vi + ci) % offsets.length];
+          let expiry = "";
+          if (off !== null) {
+            const d = new Date(today);
+            d.setDate(d.getDate() + off);
+            expiry = d.toISOString().slice(0, 10);
+          }
+          out.push({ id: "c-" + (i++), vessel, cert, expiry, note: "" });
+        });
+      });
+      return out;
+    }
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getStatus(expiry) {
+      if (!expiry) return { key: "missing", label: "Eksik", days: null };
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(expiry + "T00:00:00");
+      const days = Math.round((target - now) / 86400000);
+      if (days < 0) return { key: "expired", label: "Süresi Dolmuş", days };
+      if (days <= 30) return { key: "warn30", label: "30 Gün", days };
+      if (days <= 90) return { key: "warn90", label: "90 Gün", days };
+      return { key: "valid", label: "Geçerli", days };
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderUrgent();
+      renderMatrix();
+      renderList();
+    }
+
+    function renderKPIs() {
+      const counts = { expired: 0, warn30: 0, warn90: 0, valid: 0, missing: 0 };
+      records.forEach(r => counts[getStatus(r.expiry).key]++);
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="label">Toplam Kayıt</div><div class="val">${records.length}</div></div>
+        <div class="kpi expired"><div class="label">Süresi Dolmuş</div><div class="val">${counts.expired}</div></div>
+        <div class="kpi warn30"><div class="label">30 Gün İçinde</div><div class="val">${counts.warn30}</div></div>
+        <div class="kpi warn90"><div class="label">90 Gün İçinde</div><div class="val">${counts.warn90}</div></div>
+        <div class="kpi valid"><div class="label">Geçerli</div><div class="val">${counts.valid}</div></div>
+        <div class="kpi missing"><div class="label">Eksik</div><div class="val">${counts.missing}</div></div>
+      `;
+    }
+
+    function renderUrgent() {
+      const rows = records
+        .map(r => ({ ...r, st: getStatus(r.expiry) }))
+        .filter(r => r.st.key === "expired" || r.st.key === "warn30")
+        .sort((a, b) => (a.st.days ?? 9999) - (b.st.days ?? 9999));
+
+      document.getElementById("urgentBody").innerHTML = rows.length
+        ? rows.map(r => `
+            <tr>
+              <td>${r.vessel}</td>
+              <td>${r.cert}</td>
+              <td>${r.expiry || "-"}</td>
+              <td>${r.st.days ?? "-"}</td>
+              <td><span class="badge ${r.st.key}">${r.st.label}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Acil kayıt bulunmuyor.</td></tr>`;
+    }
+
+    function renderMatrix() {
+      const head = `<thead><tr><th>Sertifika</th>${VESSELS.map(v => `<th class="vessel-col">${v}</th>`).join("")}</tr></thead>`;
+      const body = `<tbody>${CERTS.map(cert => {
+        const cells = VESSELS.map(vessel => {
+          const rec = records.find(r => r.vessel === vessel && r.cert === cert);
+          const st = getStatus(rec ? rec.expiry : "");
+          const text = rec && rec.expiry ? rec.expiry : st.label;
+          return `<td class="matrix-cell ${st.key}" onclick="openModal('${rec ? rec.id : ""}', '${vessel}', '${cert}')">${text}</td>`;
+        }).join("");
+        return `<tr><td><strong>${cert}</strong></td>${cells}</tr>`;
+      }).join("")}</tbody>`;
+      document.getElementById("matrixTable").innerHTML = head + body;
+    }
+
+    function renderList() {
+      const v = document.getElementById("filterVessel").value;
+      const s = document.getElementById("filterStatus").value;
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+
+      const filtered = records.filter(r => {
+        const st = getStatus(r.expiry);
+        if (v && r.vessel !== v) return false;
+        if (s && st.key !== s) return false;
+        if (q && !r.cert.toLowerCase().includes(q) && !r.vessel.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("listBody").innerHTML = filtered.map(r => {
+        const st = getStatus(r.expiry);
+        return `
+          <tr>
+            <td>${r.vessel}</td>
+            <td>${r.cert}</td>
+            <td>${r.expiry || "-"}</td>
+            <td><span class="badge ${st.key}">${st.label}</span></td>
+            <td>${r.note || ""}</td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="openModal('${r.id}')">Düzenle</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCert('${r.id}')">Sil</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openModal(id = "", vessel = VESSELS[0], cert = CERTS[0]) {
+      const rec = records.find(r => r.id === id);
+      document.getElementById("certId").value = rec ? rec.id : "";
+      document.getElementById("certVessel").value = rec ? rec.vessel : vessel;
+      document.getElementById("certName").value = rec ? rec.cert : cert;
+      document.getElementById("certExpiry").value = rec ? rec.expiry : "";
+      document.getElementById("certNote").value = rec ? (rec.note || "") : "";
+      document.getElementById("modalTitle").textContent = rec ? "Sertifika Düzenle" : "Yeni Sertifika";
+      document.getElementById("certModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("certModal").classList.remove("open");
+    }
+
+    function saveCert(e) {
+      e.preventDefault();
+      const id = document.getElementById("certId").value;
+      const payload = {
+        id: id || "c-" + Date.now(),
+        vessel: document.getElementById("certVessel").value,
+        cert: document.getElementById("certName").value,
+        expiry: document.getElementById("certExpiry").value,
+        note: document.getElementById("certNote").value.trim()
+      };
+      const idx = records.findIndex(r => r.id === id);
+      if (idx >= 0) records[idx] = payload;
+      else records.push(payload);
+      saveStorage();
+      closeModal();
+      renderAll();
+    }
+
+    function deleteCert(id) {
+      records = records.filter(r => r.id !== id);
+      saveStorage();
+      renderAll();
+    }
+
+    function resetDemoData() {
+      records = buildSeedData();
+      saveStorage();
+      renderAll();
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === "undefined") return alert("SheetJS yüklenemedi.");
+      const ws = XLSX.utils.json_to_sheet(records.map(r => ({
+        Gemi: r.vessel,
+        Sertifika: r.cert,
+        BitisTarihi: r.expiry,
+        Durum: getStatus(r.expiry).label,
+        Not: r.note || ""
+      })));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sertifikalar");
+      XLSX.writeFile(wb, "FiloCert_Sertifikalar.xlsx");
+    }
+
+    function downloadTemplate() {
+      if (typeof XLSX === "undefined") return alert("SheetJS yüklenemedi.");
+      const ws = XLSX.utils.json_to_sheet([
+        { Gemi: "Gemi 1", Sertifika: "SMC", BitisTarihi: "2027-06-15", Not: "Örnek kayıt" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sablon");
+      XLSX.writeFile(wb, "FiloCert_Sablon.xlsx");
+    }
+
+    function handleExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        rows.forEach((row, i) => {
+          const vessel = String(row.Gemi || "").trim();
+          const cert = String(row.Sertifika || "").trim();
+          if (!vessel || !cert) return;
+          const expiry = String(row.BitisTarihi || "").slice(0, 10);
+          const note = String(row.Not || "").trim();
+          const existing = records.find(r => r.vessel === vessel && r.cert === cert);
+          if (existing) {
+            existing.expiry = expiry;
+            existing.note = note;
+          } else {
+            records.push({ id: "imp-" + Date.now() + "-" + i, vessel, cert, expiry, note });
+          }
+        });
+        saveStorage();
+        renderAll();
+        alert("İçe aktarma tamamlandı.");
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    (function init() {
+      const vSel = document.getElementById("certVessel");
+      const vFilter = document.getElementById("filterVessel");
+      VESSELS.forEach(v => {
+        vSel.add(new Option(v, v));
+        vFilter.add(new Option(v, v));
+      });
+      const cSel = document.getElementById("certName");
+      CERTS.forEach(c => cSel.add(new Option(c, c)));
+      renderAll();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    })();
+  </script>
 </body>
 </html>
